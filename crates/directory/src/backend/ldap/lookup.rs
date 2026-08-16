@@ -236,11 +236,24 @@ impl LdapMappings {
         for (attr, value) in entry.attrs {
             let attr = attr.to_lowercase();
             if self.attr_email.contains(&attr) {
-                account.email = value
-                    .into_iter()
-                    .filter_map(|v| sanitize_email(&v))
-                    .next()
-                    .unwrap_or_default();
+                // The email attribute may be multi-valued (e.g. OpenLDAP
+                // "mail" with several addresses, or Kanidm where the same
+                // attribute is mapped as both attr_email and
+                // attr_email_alias). First sanitized value is primary;
+                // any remaining values are aliases rather than being
+                // dropped.
+                let mut sanitized = value.into_iter().filter_map(|v| sanitize_email(&v));
+                if let Some(primary) = sanitized.next() {
+                    account.email = primary;
+                }
+                account.email_aliases.extend(sanitized);
+            } else if self.attr_email_alias.contains(&attr) {
+                // A distinct alias attribute (e.g. mailAlternateAddress),
+                // separate from the email attribute above. All of its
+                // values are aliases.
+                for item in value.into_iter().filter_map(|v| sanitize_email(&v)) {
+                    account.email_aliases.push(item);
+                }
             } else if self.attr_secret.contains(&attr) {
                 account.secret = value.into_iter().next();
             } else if self.attr_secret_changed.contains(&attr) {
@@ -250,10 +263,6 @@ impl LdapMappings {
                     account.secret = value.into_iter().next().map(|item| {
                         format!("$app${}$", xxhash_rust::xxh3::xxh3_64(item.as_bytes()))
                     });
-                }
-            } else if self.attr_email_alias.contains(&attr) {
-                for item in value.into_iter().filter_map(|v| sanitize_email(&v)) {
-                    account.email_aliases.push(item);
                 }
             } else if let Some(idx) = self.attr_description.iter().position(|a| a == &attr) {
                 if (account.description.is_none() || idx == 0)
