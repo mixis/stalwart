@@ -94,7 +94,7 @@ pub async fn test() {
             "Jane Smith",
             "$app$4096614298472586996$",
             &["sales", "corporate"][..],
-            &[][..],
+            &["jane"][..],
         ),
         (
             "bill.foobar",

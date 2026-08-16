@@ -43,7 +43,7 @@ pub async fn test() {
         .unwrap(),
         Account {
             email: "jane.smith@example.org".into(),
-            email_aliases: vec![],
+            email_aliases: vec!["jane@example.org".into()],
             secret: Some("$app$4096614298472586996$".into()),
             groups: Some(vec![
                 "sales@example.org".into(),
@@ -108,7 +108,7 @@ pub async fn test() {
         ldap.recipient("jane.smith@example.org").await.unwrap(),
         Recipient::Account(Account {
             email: "jane.smith@example.org".into(),
-            email_aliases: vec![],
+            email_aliases: vec!["jane@example.org".into()],
             secret: Some("this is Jane's LDAP password".into()),
             groups: Some(vec![
                 "sales@example.org".into(),

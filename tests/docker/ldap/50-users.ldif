@@ -29,6 +29,7 @@ cn: Jane Smith
 sn: Smith
 givenName: Jane
 mail: jane.smith@example.org
+mail: jane@example.org
 userPassword: this is Jane's LDAP password
 shadowLastChange: 19724
 uidNumber: 10002
